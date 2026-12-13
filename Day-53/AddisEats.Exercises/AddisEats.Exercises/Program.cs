@@ -1,25 +1,26 @@
-﻿decimal DeliveryFee(string area, bool isVip = false)
+﻿using System;
+
+class Program
 {
-    if (isVip)
-        return 0m;
-
-    return area switch
+    static void Describe(int number)
     {
-        "Bole" => 50m,
-        "Piassa" => 65m,
-        _ => 80m
-    };
+        Console.WriteLine($"Integer: {number}");
+    }
+
+    static void Describe(string text)
+    {
+        Console.WriteLine($"String: {text}");
+    }
+
+    static void Describe(decimal amount)
+    {
+        Console.WriteLine($"Decimal: {amount} ETB");
+    }
+
+    static void Main()
+    {
+        Describe(25);
+        Describe("Addis Eats");
+        Describe(450.50m);
+    }
 }
-
-// 1. Positional arguments
-decimal fee1 = DeliveryFee("Bole", true);
-
-// 2. Named argument
-decimal fee2 = DeliveryFee("Piassa", isVip: true);
-
-// 3. Using the default parameter
-decimal fee3 = DeliveryFee("Bole");
-
-Console.WriteLine($"VIP Bole: {fee1} ETB");
-Console.WriteLine($"VIP Piassa: {fee2} ETB");
-Console.WriteLine($"Regular Bole: {fee3} ETB");
