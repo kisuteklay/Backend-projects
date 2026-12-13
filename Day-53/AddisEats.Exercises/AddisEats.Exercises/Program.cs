@@ -1,46 +1,33 @@
-﻿
-class Program
+﻿using AddisEats.Catalog;
+
+var restaurant = new Restaurant
 {
-    static void ValidateAmount(decimal amount)
-    {
-        if (amount <= 0)
-        {
-            throw new ArgumentException("Amount must be greater than zero.");
-        }
+    Id = 1,
+    Name = "Addis Eats",
+    Area = "Bole"
+};
 
-        Console.WriteLine($"Valid amount: {amount} ETB");
-    }
+Console.WriteLine(restaurant.DisplayName);
 
-    static void Main()
-    {
-        Console.WriteLine("--- Valid amount ---");
+var customer1 = new Customer("Sara", "0912345678");
+var customer2 = new Customer("Sara", "0912345678");
+Console.WriteLine($"Records equal: {customer1 == customer2}");
 
-        try
-        {
-            ValidateAmount(500m);
-        }
-        catch (ArgumentException ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
-        }
-        finally
-        {
-            Console.WriteLine("Finally block executed.");
-        }
+var classCustomer1 = new CustomerClass("Sara", "0912345678");
+var classCustomer2 = new CustomerClass("Sara", "0912345678");
+Console.WriteLine($"Classes equal: {classCustomer1 == classCustomer2}");
 
-        Console.WriteLine("\n--- Invalid amount ---");
+var order = new Order
+{
+    CustomerName = "Sara",
+    Area = "Bole",
+    Amount = 500m,
+    OrderDate = DateTime.Now
+};
+Console.WriteLine($"Order: {order.Amount} ETB");
 
-        try
-        {
-            ValidateAmount(-100m);
-        }
-        catch (ArgumentException ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
-        }
-        finally
-        {
-            Console.WriteLine("Finally block executed.");
-        }
-    }
-}
+IDiscountPolicy policy = new PercentageDiscount();
+Console.WriteLine($"Discounted: {policy.Apply(500m)} ETB");
+
+var validator = new AmountValidator();
+validator.ValidateAmount(500m);
