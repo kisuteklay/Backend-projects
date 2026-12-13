@@ -9,11 +9,16 @@ namespace AddisEats.Api.Controllers
     {
         private readonly IWebHostEnvironment _environment;
         private readonly IClock _clock;
+        private readonly IPaymentProvider _paymentProvider;
 
-        public HealthController(IWebHostEnvironment environment, IClock clock)
+        public HealthController(
+            IWebHostEnvironment environment,
+            IClock clock,
+            IPaymentProvider paymentProvider)
         {
             _environment = environment;
             _clock = clock;
+            _paymentProvider = paymentProvider;
         }
 
         [HttpGet]
@@ -22,7 +27,8 @@ namespace AddisEats.Api.Controllers
             return Ok(new
             {
                 UtcTime = _clock.UtcNow,
-                Environment = _environment.EnvironmentName
+                Environment = _environment.EnvironmentName,
+                PaymentProvider = _paymentProvider.GetProviderName()
             });
         }
     }
