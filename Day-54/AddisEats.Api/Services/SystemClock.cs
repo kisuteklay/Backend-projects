@@ -2,6 +2,6 @@
 {
     public class SystemClock : IClock
     {
-        public DateTime UtcNow => DateTime.UtcNow;
+        public DateTime UtcNow { get; } = DateTime.UtcNow;
     }
 }
