@@ -1,3 +1,4 @@
+using AddisEats.Api.Models;
 using AddisEats.Api.Services;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,6 +7,8 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddScoped<IPaymentProvider, CbeBirrProvider>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.Configure<DeliveryOptions>(
+    builder.Configuration.GetSection("Delivery"));
 
 var app = builder.Build();
 
