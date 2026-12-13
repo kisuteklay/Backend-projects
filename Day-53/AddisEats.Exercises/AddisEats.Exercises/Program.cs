@@ -1,33 +1,64 @@
-﻿record Customer(string Name, string Phone);
+﻿
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
-class CustomerClass
+class Order
 {
-    public string Name { get; set; }
-    public string Phone { get; set; }
-
-    public CustomerClass(string name, string phone)
-    {
-        Name = name;
-        Phone = phone;
-    }
+    public string CustomerName { get; set; } = "";
+    public string Area { get; set; } = "";
+    public decimal Amount { get; set; }
+    public DateTime OrderDate { get; set; }
 }
 
 class Program
 {
     static void Main()
     {
-        // Record comparison
-        var customer1 = new Customer("Sara", "0912345678");
-        var customer2 = new Customer("Sara", "0912345678");
+        var orders = new List<Order>
+        {
+            new Order { CustomerName = "Sara", Area = "Bole", Amount = 600m, OrderDate = new DateTime(2026, 12, 1) },
+            new Order { CustomerName = "Abel", Area = "Bole", Amount = 300m, OrderDate = new DateTime(2026, 12, 2) },
+            new Order { CustomerName = "Marta", Area = "Kazanchis", Amount = 800m, OrderDate = new DateTime(2026, 12, 3) },
+            new Order { CustomerName = "Dawit", Area = "Kazanchis", Amount = 450m, OrderDate = new DateTime(2026, 12, 4) },
+            new Order { CustomerName = "Hana", Area = "Bole", Amount = 750m, OrderDate = new DateTime(2026, 12, 5) },
+            new Order { CustomerName = "Yonas", Area = "Piassa", Amount = 200m, OrderDate = new DateTime(2026, 12, 6) }
+        };
 
-        Console.WriteLine("Record comparison:");
-        Console.WriteLine(customer1 == customer2);
+        // 1. Bole orders over 500 ETB
+        var boleOrders = orders
+            .Where(o => o.Area == "Bole" && o.Amount > 500m);
 
-        // Class comparison
-        var classCustomer1 = new CustomerClass("Sara", "0912345678");
-        var classCustomer2 = new CustomerClass("Sara", "0912345678");
+        Console.WriteLine("Bole orders over 500 ETB:");
+        boleOrders.ToList().ForEach(o =>
+            Console.WriteLine($"{o.CustomerName}: {o.Amount} ETB"));
 
-        Console.WriteLine("Class comparison:");
-        Console.WriteLine(classCustomer1 == classCustomer2);
+        // 2. Customer names alphabetically
+        var names = orders
+            .Select(o => o.CustomerName)
+            .OrderBy(name => name);
+
+        Console.WriteLine("\nCustomers alphabetically:");
+        names.ToList().ForEach(name => Console.WriteLine(name));
+
+        // 3. Total revenue for Kazanchis
+        var revenue = orders
+            .Where(o => o.Area == "Kazanchis")
+            .Sum(o => o.Amount);
+
+        Console.WriteLine($"\nKazanchis revenue: {revenue} ETB");
+
+        // 4. Page 3, 10 orders per page, newest first
+        int pageNumber = 3;
+        int pageSize = 10;
+
+        var page = orders
+            .OrderByDescending(o => o.OrderDate)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize);
+
+        Console.WriteLine("\nPage 3:");
+        page.ToList().ForEach(o =>
+            Console.WriteLine($"{o.CustomerName}: {o.OrderDate:yyyy-MM-dd}"));
     }
 }
