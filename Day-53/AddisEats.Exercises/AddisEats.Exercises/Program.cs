@@ -1,29 +1,33 @@
-﻿class Restaurant
-{
-    public int Id { get; init; }
-    public string Name { get; set; } = "";
-    public string Area { get; set; } = "";
+﻿record Customer(string Name, string Phone);
 
-    public string DisplayName => $"{Name} ({Area})";
+class CustomerClass
+{
+    public string Name { get; set; }
+    public string Phone { get; set; }
+
+    public CustomerClass(string name, string phone)
+    {
+        Name = name;
+        Phone = phone;
+    }
 }
 
 class Program
 {
     static void Main()
     {
-        var restaurant = new Restaurant
-        {
-            Id = 1,
-            Name = "Addis Eats",
-            Area = "Bole"
-        };
+        // Record comparison
+        var customer1 = new Customer("Sara", "0912345678");
+        var customer2 = new Customer("Sara", "0912345678");
 
-        Console.WriteLine(restaurant.Id);
-        Console.WriteLine(restaurant.Name);
-        Console.WriteLine(restaurant.DisplayName);
+        Console.WriteLine("Record comparison:");
+        Console.WriteLine(customer1 == customer2);
 
-        restaurant.Name = "Habesha Restaurant";
+        // Class comparison
+        var classCustomer1 = new CustomerClass("Sara", "0912345678");
+        var classCustomer2 = new CustomerClass("Sara", "0912345678");
 
-        Console.WriteLine(restaurant.DisplayName);
+        Console.WriteLine("Class comparison:");
+        Console.WriteLine(classCustomer1 == classCustomer2);
     }
 }
