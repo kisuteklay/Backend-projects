@@ -9,7 +9,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.Configure<DeliveryOptions>(
     builder.Configuration.GetSection("Delivery"));
-
+builder.Services.AddScoped<IMenuService, MenuService>();
+builder.Services.Configure<MenuOptions>(
+    builder.Configuration.GetSection("Menu"));
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
