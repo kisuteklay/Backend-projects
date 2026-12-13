@@ -15,3 +15,6 @@ It returned FreeAboveEtb = 1000 and DefaultFeeEtb = 50.
 
 ## Exercise 7 - Missing Dependency
 The error message showed that ASP.NET Core could not resolve IPaymentProvider while creating HealthController because its service registration was missing.
+## Exercise 8 - Middleware Order
+
+Authentication must run before authorization because the application needs to identify the user before checking whether they have permission to access a protected resource.
