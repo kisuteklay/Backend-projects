@@ -1,48 +1,46 @@
 ﻿
-interface IDiscountPolicy
-{
-    decimal Apply(decimal amount);
-}
-
-class PercentageDiscount : IDiscountPolicy
-{
-    public decimal Apply(decimal amount)
-    {
-        return amount * 0.90m;
-    }
-}
-
-class FixedDiscount : IDiscountPolicy
-{
-    public decimal Apply(decimal amount)
-    {
-        return amount - 50m;
-    }
-}
-
-class TwentyPercentDiscount : IDiscountPolicy
-{
-    public decimal Apply(decimal amount)
-    {
-        return amount * 0.80m;
-    }
-}
-
 class Program
 {
-    static void ShowDiscount(IDiscountPolicy policy, decimal amount)
+    static void ValidateAmount(decimal amount)
     {
-        Console.WriteLine($"Final amount: {policy.Apply(amount)} ETB");
+        if (amount <= 0)
+        {
+            throw new ArgumentException("Amount must be greater than zero.");
+        }
+
+        Console.WriteLine($"Valid amount: {amount} ETB");
     }
 
     static void Main()
     {
-        IDiscountPolicy percentage = new PercentageDiscount();
-        IDiscountPolicy fixedDiscount = new FixedDiscount();
-        IDiscountPolicy thirdPolicy = new TwentyPercentDiscount();
+        Console.WriteLine("--- Valid amount ---");
 
-        ShowDiscount(percentage, 500m);
-        ShowDiscount(fixedDiscount, 500m);
-        ShowDiscount(thirdPolicy, 500m);
+        try
+        {
+            ValidateAmount(500m);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            Console.WriteLine("Finally block executed.");
+        }
+
+        Console.WriteLine("\n--- Invalid amount ---");
+
+        try
+        {
+            ValidateAmount(-100m);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            Console.WriteLine("Finally block executed.");
+        }
     }
 }
