@@ -1,26 +1,29 @@
-﻿using System;
+﻿class Restaurant
+{
+    public int Id { get; init; }
+    public string Name { get; set; } = "";
+    public string Area { get; set; } = "";
+
+    public string DisplayName => $"{Name} ({Area})";
+}
 
 class Program
 {
-    static void Describe(int number)
-    {
-        Console.WriteLine($"Integer: {number}");
-    }
-
-    static void Describe(string text)
-    {
-        Console.WriteLine($"String: {text}");
-    }
-
-    static void Describe(decimal amount)
-    {
-        Console.WriteLine($"Decimal: {amount} ETB");
-    }
-
     static void Main()
     {
-        Describe(25);
-        Describe("Addis Eats");
-        Describe(450.50m);
+        var restaurant = new Restaurant
+        {
+            Id = 1,
+            Name = "Addis Eats",
+            Area = "Bole"
+        };
+
+        Console.WriteLine(restaurant.Id);
+        Console.WriteLine(restaurant.Name);
+        Console.WriteLine(restaurant.DisplayName);
+
+        restaurant.Name = "Habesha Restaurant";
+
+        Console.WriteLine(restaurant.DisplayName);
     }
 }
