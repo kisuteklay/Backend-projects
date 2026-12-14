@@ -1,0 +1,25 @@
+@host = http://localhost:5217
+
+### 1. All restaurants
+GET {{host}}/api/v1/restaurants
+
+### 2. Bole restaurants - page 1
+GET {{host}}/api/v1/restaurants?area=Bole&page=1&limit=5
+
+### 3. Restaurants - page 2
+GET {{host}}/api/v1/restaurants?page=2&limit=5
+
+### 4. Restaurant by ID
+GET {{host}}/api/v1/restaurants/1
+
+### 5. Restaurant not found - expected 404
+GET {{host}}/api/v1/restaurants/9999
+
+### 6. Restaurant menu
+GET {{host}}/api/v1/restaurants/1/menu
+
+### 7. Menu filtered by category
+GET {{host}}/api/v1/restaurants/1/menu?category=Traditional
+
+### 8. Menu for nonexistent restaurant - expected 404
+GET {{host}}/api/v1/restaurants/9999/menu
