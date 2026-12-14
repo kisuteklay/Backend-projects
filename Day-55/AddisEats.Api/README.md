@@ -216,3 +216,85 @@ Use AddisEats.Api.http to execute saved HTTP requests.
 - The current project does not yet implement DELETE or authentication.
 - Error catalogue documents the intended contract; Day 58 implements
   consistent validation and structured error responses.
+
+---
+
+# Day 59 - Middleware
+
+## Custom middleware
+
+Three custom middleware components are implemented:
+
+1. **ExceptionHandlingMiddleware** - copied from the completed Day 58 implementation. It catches unhandled exceptions and returns ProblemDetails.
+2. **CorrelationIdMiddleware** - accepts X-Correlation-Id or generates a GUID. It sets HttpContext.TraceIdentifier and returns the ID in the response header. A logging scope makes the ID available to downstream log events.
+3. **RequestTimingMiddleware** - logs HTTP method, path, response status and elapsed milliseconds. Requests taking more than 1000 ms are logged as Warning.
+
+## API key branch
+
+ApiKeyMiddleware protects the `/admin` branch only.
+
+Header: `X-Admin-Api-Key`
+
+Development default key: `dev-admin-key`
+
+The middleware returns 401 and stops the branch when the key is missing or invalid. With a valid key, the request continues to the branch endpoint.
+
+For production, configure a secure key outside source control.
+
+## Audit action filter
+
+AuditActionFilter implements IActionFilter and is registered globally for MVC actions.
+
+It logs the selected action name, bound action arguments and result status. It is a filter because it needs MVC action metadata and bound arguments, which ordinary middleware does not have.
+
+## Middleware lifetime
+
+Convention-based middleware is constructed once when the application starts. Do not inject scoped services such as IOrderService into its constructor.
+
+Safe pattern for a scoped dependency:
+
+`public async Task InvokeAsync(HttpContext context, IOrderService orders)`
+
+The service is resolved for the current request. The three middleware components in this project use only safe constructor dependencies.
+
+## Final pipeline order
+
+| Order | Component | Reason |
+|---|---|---|
+| 1 | Exception handling | Catches downstream failures |
+| 2 | Correlation ID | Identifies the request before logging |
+| 3 | Request timing | Measures downstream execution |
+| 4 | HTTPS redirection | Redirects HTTP requests |
+| 5 | Swagger | Development API documentation |
+| 6 | CORS | Applies the frontend policy |
+| 7 | Routing | Selects the matching endpoint |
+| 8 | Rate limiting (commented) | Planned for Day 63 |
+| 9 | Authentication (commented) | Planned for Day 61 |
+| 10 | Authorization (commented) | Planned for Day 62 |
+| 11 | MapControllers | Executes controller endpoints |
+
+The admin branch is separately protected by ApiKeyMiddleware.
+
+## Exercise observations and limitations
+
+- Correlation IDs are accepted from the request header or generated when missing.
+- The timing middleware logs status and elapsed time, and uses Warning above 1000 ms.
+- The admin branch short-circuits with 401 when the API key is invalid.
+- Scoped services must be injected into InvokeAsync, not a convention middleware constructor.
+- The main project does not yet configure authentication or a protected endpoint. Therefore the deliberately reversed authentication/authorization experiment has not been executed. The correct order when those components are introduced is authentication before authorization.
+- No scoped service is injected into a middleware constructor in this project.
+- No exception filter is added; global exception handling remains centralized in middleware.
+
+## Admin branch examples
+
+Missing or invalid API key:
+
+`GET /admin` -> 401 Unauthorized
+
+Valid development API key:
+
+`GET /admin` with `X-Admin-Api-Key: dev-admin-key` -> 200 OK
+
+## Day 59 completion
+
+Custom middleware, the audit action filter and the ordered pipeline are implemented. Authentication, authorization and rate limiting remain commented until their assigned course days.
