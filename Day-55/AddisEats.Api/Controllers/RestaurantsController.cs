@@ -1,4 +1,5 @@
 using AddisEats.Api.Models;
+using AddisEats.Api.Models.Dtos;
 using AddisEats.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,49 +21,44 @@ public class RestaurantsController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll(
-        [FromQuery] string? area,
-        [FromQuery] int page = 1,
-        [FromQuery] int limit = 20)
+    public ActionResult<PagedResult<RestaurantDto>> GetAll(
+        [FromQuery] RestaurantQuery query)
     {
-        page = Math.Max(page, 1);
-        limit = Math.Clamp(limit, 1, 100);
+        query.Page = Math.Max(query.Page, 1);
+        query.Limit = Math.Clamp(query.Limit, 1, 100);
 
-        var results = _service.Search(area, page, limit)
+        var results = _service.Search(query)
             .Select(r => r.ToDto())
             .ToList();
 
-        return Ok(new
-        {
-            data = results,
-            page,
-            pageSize = limit,
-            totalCount = _service.CountAll(area)
-        });
+        var response = new PagedResult<RestaurantDto>(
+            results,
+            query.Page,
+            query.Limit,
+            _service.CountAll(query)
+        );
+
+        return Ok(response);
     }
 
-    [HttpGet("{id:int}")]
-    public IActionResult GetOne(int id)
+    [HttpGet("{id:int:min(1)}")]
+    public ActionResult<RestaurantDto> GetOne(int id)
     {
         var found = _service.GetById(id);
 
         if (found is null)
-        {
             return NotFound();
-        }
 
-        return Ok(found.ToDto());
+        return found.ToDto();
     }
 
-    [HttpGet("{id:int}/menu")]
+    [HttpGet("{id:int:min(1)}/menu")]
     public IActionResult GetMenu(
         int id,
         [FromQuery] string? category)
     {
         if (_service.GetById(id) is null)
-        {
             return NotFound();
-        }
 
         var items = _menu.ForRestaurant(id, category)
             .Select(m => m.ToDto())

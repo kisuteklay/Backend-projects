@@ -1,5 +1,6 @@
 using AddisEats.Api.Data;
 using AddisEats.Api.Models;
+using AddisEats.Api.Models.Dtos;
 
 namespace AddisEats.Api.Services;
 
@@ -12,20 +13,41 @@ public class RestaurantService : IRestaurantService
         _data = data;
     }
 
-    public IReadOnlyList<Restaurant> Search(string? area, int page, int limit)
+    private IQueryable<Restaurant> ApplyFilters(RestaurantQuery query)
     {
-        page = Math.Max(page, 1);
-        limit = Math.Clamp(limit, 1, 100);
+        var restaurants = _data.Restaurants
+            .Where(r => r.IsActive)
+            .AsQueryable();
 
-        var query = _data.Restaurants.Where(r => r.IsActive);
-
-        if (!string.IsNullOrWhiteSpace(area))
+        if (!string.IsNullOrWhiteSpace(query.Area))
         {
-            query = query.Where(r =>
-                r.Area.Equals(area.Trim(), StringComparison.OrdinalIgnoreCase));
+            restaurants = restaurants.Where(r =>
+                r.Area.Equals(query.Area.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
         }
 
-        return query
+        if (query.Areas.Count > 0)
+        {
+            restaurants = restaurants.Where(r =>
+                query.Areas.Any(area =>
+                    area.Equals(r.Area, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        if (query.MaxFeeEtb.HasValue)
+        {
+            restaurants = restaurants.Where(r =>
+                r.DeliveryFeeEtb <= query.MaxFeeEtb.Value);
+        }
+
+        return restaurants;
+    }
+
+    public IReadOnlyList<Restaurant> Search(RestaurantQuery query)
+    {
+        int page = Math.Max(query.Page, 1);
+        int limit = Math.Clamp(query.Limit, 1, 100);
+
+        return ApplyFilters(query)
             .OrderBy(r => r.Name)
             .Skip((page - 1) * limit)
             .Take(limit)
@@ -38,16 +60,8 @@ public class RestaurantService : IRestaurantService
             r => r.Id == id && r.IsActive);
     }
 
-    public int CountAll(string? area)
+    public int CountAll(RestaurantQuery query)
     {
-        var query = _data.Restaurants.Where(r => r.IsActive);
-
-        if (!string.IsNullOrWhiteSpace(area))
-        {
-            query = query.Where(r =>
-                r.Area.Equals(area.Trim(), StringComparison.OrdinalIgnoreCase));
-        }
-
-        return query.Count();
+        return ApplyFilters(query).Count();
     }
 }

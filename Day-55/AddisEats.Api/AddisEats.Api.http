@@ -3,23 +3,50 @@
 ### 1. All restaurants
 GET {{host}}/api/v1/restaurants
 
-### 2. Bole restaurants - page 1
-GET {{host}}/api/v1/restaurants?area=Bole&page=1&limit=5
+### 2. Filter by one area
+GET {{host}}/api/v1/restaurants?area=Bole
 
-### 3. Restaurants - page 2
-GET {{host}}/api/v1/restaurants?page=2&limit=5
+### 3. Filter by multiple areas
+GET {{host}}/api/v1/restaurants?areas=Bole&areas=Piassa
 
-### 4. Restaurant by ID
+### 4. Filter by maximum delivery fee
+GET {{host}}/api/v1/restaurants?maxFeeEtb=60
+
+### 5. Combined filters and pagination
+GET {{host}}/api/v1/restaurants?areas=Bole&areas=Piassa&maxFeeEtb=80&page=1&limit=5
+
+### 6. Route constraint failure - expected 404
+GET {{host}}/api/v1/restaurants/abc
+
+### 7. Restaurant by ID
 GET {{host}}/api/v1/restaurants/1
 
-### 5. Restaurant not found - expected 404
-GET {{host}}/api/v1/restaurants/9999
-
-### 6. Restaurant menu
+### 8. Restaurant menu
 GET {{host}}/api/v1/restaurants/1/menu
 
-### 7. Menu filtered by category
-GET {{host}}/api/v1/restaurants/1/menu?category=Traditional
+### 9. Restaurant not found
+GET {{host}}/api/v1/restaurants/9999
 
-### 8. Menu for nonexistent restaurant - expected 404
-GET {{host}}/api/v1/restaurants/9999/menu
+### 10. Create order - expected 201
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "area": "Bole",
+  "qty": 2
+}
+
+### 11. Get order - expected 200 after creating it
+GET {{host}}/api/v1/orders/1
+
+### 12. Update order status
+PATCH {{host}}/api/v1/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "Preparing"
+}
+
+### 13. Order not found
+GET {{host}}/api/v1/orders/9999

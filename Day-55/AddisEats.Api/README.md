@@ -1,4 +1,4 @@
-# Addis Eats API - Day 55
+# Addis Eats API - Day 55 and Day 56
 
 ASP.NET Core Web API capstone project.
 
@@ -12,82 +12,85 @@ ASP.NET Core Web API capstone project.
 - REST API
 
 ## Project Structure
-
 - Controllers: HTTP endpoints
 - Services: Business logic and interfaces
-- Models: Domain entities and DTOs
-- Models/Dtos: HTTP response objects
-- Data: In-memory data and seed records
+- Models: Domain entities
+- Models/Dtos: Request and response objects
+- Data: In-memory restaurant and menu data
 - Program.cs: Dependency injection and middleware configuration
 
 ## Seed Data
-
-12 restaurants across four Addis Ababa areas:
-- Bole
-- Piassa
-- Kazanchis
-- Megenagna
-
+12 restaurants across Bole, Piassa, Kazanchis and Megenagna.
 Each restaurant has six menu items, giving 72 menu items.
 
-## Endpoints
+## Route Table
 
-### 1. Get all restaurants
+| Method | Route | Constraints | Success | Failure |
+|---|---|---|---|---|
+| GET | /api/v1/restaurants | None | 200 | 400 for invalid query binding |
+| GET | /api/v1/restaurants/{id} | id:int:min(1) | 200 | 404 |
+| GET | /api/v1/restaurants/{id}/menu | id:int:min(1) | 200 | 404 |
+| GET | /api/v1/orders/{id} | id:int:min(1) | 200 | 404 |
+| POST | /api/v1/orders | None | 201 | 400 for invalid binding |
+| PATCH | /api/v1/orders/{id}/status | id:int:min(1) | 200 | 404 |
 
-GET /api/v1/restaurants
+## Restaurant Query Parameters
 
-Query parameters:
-- area: Optional restaurant area
-- page: Page number, default 1
-- limit: Number of results, default 20, maximum 100
+- area: Optional single area.
+- areas: Optional repeated area values, for example areas=Bole&areas=Piassa.
+- maxFeeEtb: Optional maximum delivery fee.
+- page: Page number, default 1.
+- limit: Page size, default 20, maximum 100.
 
-Success: 200 OK.
+The restaurant collection returns a PagedResult containing data, page, pageSize and total.
 
-### 2. Get restaurant by ID
+## Orders
 
-GET /api/v1/restaurants/{id}
+POST /api/v1/orders creates an order and returns 201 Created.
+CreatedAtAction provides a Location header pointing to GET /api/v1/orders/{id}.
 
-Success: 200 OK.
-Failure: 404 Not Found.
+PATCH /api/v1/orders/{id}/status updates an order status.
+Order statuses are serialized as strings.
 
-### 3. Get restaurant menu
+Orders are stored in memory and reset when the application restarts.
 
-GET /api/v1/restaurants/{id}/menu
+## JSON Settings
 
-Query parameter:
-- category: Optional menu category.
+- camelCase property names.
+- Null properties are omitted.
+- Enums are serialized as strings.
 
-Success: 200 OK, including an empty array when the restaurant exists but has no menu items.
-Failure: 404 Not Found when the restaurant does not exist.
+## Route Parameter Exercise
 
-## Architecture
+Route parameters must match action parameter names. For example, the route token {id} binds to a method parameter named id. If the method parameter is named restaurantId instead, it does not automatically receive the route value.
 
-Controllers delegate to services.
-Services work with entities.
-Controllers map entities to DTOs before returning responses.
+## Ambiguous Route Exercise
 
-OwnerPhone and CommissionRate are private domain fields and are never returned by the API.
+These two templates are ambiguous because both match one URL segment:
 
-IRestaurantService is registered as scoped.
-The in-memory data store is registered as singleton.
+[HttpGet("{id}")]
+[HttpGet("{slug}")]
+
+Two ways to fix the conflict:
+
+[HttpGet("{id:int}")]
+[HttpGet("by-slug/{slug}")]
+
+Literal routes such as "featured" are preferred over parameter routes by route precedence.
 
 ## CORS
 
 The API permits the React development frontend at:
-
 http://localhost:5173
 
 ## Running
-
-From the project directory:
 
 dotnet restore
 dotnet run --urls http://localhost:5217
 
 Swagger:
-
 http://localhost:5217/swagger
 
 ## HTTP Requests
 
-Use AddisEats.Api.http to execute the saved API requests.
+Use AddisEats.Api.http to execute the saved requests.
