@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace AddisEats.Api.Filters;
 
@@ -14,19 +15,18 @@ public class AuditActionFilter : IActionFilter
     public void OnActionExecuting(ActionExecutingContext context)
     {
         _logger.LogInformation(
-            "Executing action {ActionName} with arguments {@Arguments}",
-            context.ActionDescriptor.DisplayName,
-            context.ActionArguments);
+            "Executing action {ActionName}",
+            context.ActionDescriptor.DisplayName);
     }
 
     public void OnActionExecuted(ActionExecutedContext context)
     {
-        var statusCode = context.Result is Microsoft.AspNetCore.Mvc.ObjectResult result
+        var statusCode = context.Result is IStatusCodeActionResult result
             ? result.StatusCode
             : null;
 
         _logger.LogInformation(
-            "Finished action {ActionName}. Status: {StatusCode}",
+            "Finished action {ActionName} with status {StatusCode}",
             context.ActionDescriptor.DisplayName,
             statusCode);
     }

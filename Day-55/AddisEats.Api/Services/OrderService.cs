@@ -5,7 +5,13 @@ namespace AddisEats.Api.Services;
 public class OrderService : IOrderService
 {
     private readonly List<Order> _orders = new();
+    private readonly ILogger<OrderService> _logger;
     private int _nextId = 1;
+
+    public OrderService(ILogger<OrderService> logger)
+    {
+        _logger = logger;
+    }
 
     public Order? GetById(int id)
     {
@@ -25,6 +31,13 @@ public class OrderService : IOrderService
         };
 
         _orders.Add(order);
+
+        _logger.LogInformation(
+            "Order {OrderId} placed for restaurant {RestaurantId} in {Area}",
+            order.Id,
+            order.RestaurantId,
+            order.Area);
+
         return order;
     }
 

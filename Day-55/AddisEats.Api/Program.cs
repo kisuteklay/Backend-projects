@@ -1,4 +1,5 @@
-﻿using AddisEats.Api.Data;
+using System.Reflection;
+using AddisEats.Api.Data;
 using AddisEats.Api.Services;
 using AddisEats.Api.Filters;
 using AddisEats.Api.Middleware;
@@ -28,7 +29,19 @@ builder.Services.AddControllers()
     });
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new()
+    {
+        Title = "Addis Eats API",
+        Version = "v1",
+        Description = "Ordering and delivery for restaurants in Addis Ababa."
+    });
+
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    options.IncludeXmlComments(xmlPath);
+});
 
 builder.Services.AddCors(options =>
 {
@@ -99,4 +112,5 @@ app.Map("/admin", admin =>
 app.MapControllers();
 
 app.Run();
+
 

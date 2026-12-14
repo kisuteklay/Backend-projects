@@ -298,3 +298,57 @@ Valid development API key:
 ## Day 59 completion
 
 Custom middleware, the audit action filter and the ordered pipeline are implemented. Authentication, authorization and rate limiting remain commented until their assigned course days.
+
+---
+
+# Day 60 - Logging and API Documentation
+
+## Structured logging
+
+The API uses ILogger<T> with structured logging and named placeholders.
+
+Logging levels:
+- Default: Information
+- Microsoft.AspNetCore: Warning
+- Microsoft.EntityFrameworkCore: Warning
+- AddisEats: Debug
+
+OrderService logs successful order placement using the order ID, restaurant ID, and area. Sensitive information is excluded.
+
+## Request logging and correlation
+
+- CorrelationIdMiddleware adds a correlation ID to the logging scope and response header.
+- RequestTimingMiddleware logs request duration and warns when a request takes longer than one second.
+- AuditActionFilter logs action execution and result status without recording sensitive request data.
+- ExceptionHandlingMiddleware logs unhandled exceptions.
+
+## Logging and privacy policy
+
+Logs must not contain passwords, API keys, tokens, full phone numbers, connection strings, payment details, home addresses, or complete request bodies.
+
+Expected logging levels:
+- Successful requests and order placement: Information
+- Validation or business-rule rejection: Information
+- Slow requests and payment declines: Warning
+- External dependency failures and unhandled exceptions: Error
+- Database unavailability: Critical
+
+## Swagger and OpenAPI
+
+- Title: Addis Eats API
+- Version: v1
+- XML documentation comments enabled
+- Endpoint tags and response type annotations configured
+
+Swagger UI: /swagger
+
+OpenAPI JSON: /swagger/v1/swagger.json
+
+## Exporting the OpenAPI document
+
+The generated specification is saved at docs/openapi.json.
+
+To export it again while the API is running:
+
+`powershell
+Invoke-WebRequest -Uri "http://localhost:5217/swagger/v1/swagger.json" -OutFile "docs/openapi.json"
