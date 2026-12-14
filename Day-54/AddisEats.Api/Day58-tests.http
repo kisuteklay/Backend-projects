@@ -1,0 +1,95 @@
+@AddisEats.Api_HostAddress = http://localhost:5000
+Valid order - expected 201 Created
+POST {{AddisEats.Api_HostAddress}}/api/v1/orders
+Content-Type: application/json
+
+{
+"restaurantId": 1,
+"area": "Bole",
+"phone": "0911234567",
+"items": [
+{
+"menuItemId": 1,
+"qty": 2
+}
+],
+"isScheduled": false,
+"scheduledFor": null
+}
+Invalid phone - expected 400 VALIDATION_FAILED
+POST {{AddisEats.Api_HostAddress}}/api/v1/orders
+Content-Type: application/json
+
+{
+"restaurantId": 1,
+"area": "Bole",
+"phone": "12345",
+"items": [
+{
+"menuItemId": 1,
+"qty": 2
+}
+]
+}
+Invalid quantity - expected 400 VALIDATION_FAILED
+POST {{AddisEats.Api_HostAddress}}/api/v1/orders
+Content-Type: application/json
+
+{
+"restaurantId": 1,
+"area": "Bole",
+"phone": "0911234567",
+"items": [
+{
+"menuItemId": 1,
+"qty": 0
+}
+]
+}
+Restaurant does not exist - expected 404 RESTAURANT_NOT_FOUND
+POST {{AddisEats.Api_HostAddress}}/api/v1/orders
+Content-Type: application/json
+
+{
+"restaurantId": 99,
+"area": "Bole",
+"phone": "0911234567",
+"items": [
+{
+"menuItemId": 1,
+"qty": 1
+}
+]
+}
+Menu item does not exist - expected 422 MENU_ITEM_NOT_IN_RESTAURANT
+POST {{AddisEats.Api_HostAddress}}/api/v1/orders
+Content-Type: application/json
+
+{
+"restaurantId": 1,
+"area": "Bole",
+"phone": "0911234567",
+"items": [
+{
+"menuItemId": 999,
+"qty": 1
+}
+]
+}
+Scheduled order without date - expected 400 VALIDATION_FAILED
+POST {{AddisEats.Api_HostAddress}}/api/v1/orders
+Content-Type: application/json
+
+{
+"restaurantId": 1,
+"area": "Bole",
+"phone": "0911234567",
+"items": [
+{
+"menuItemId": 1,
+"qty": 1
+}
+],
+"isScheduled": true,
+"scheduledFor": null
+}
